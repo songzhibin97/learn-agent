@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Agent 知识闯关</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --panel: #ffffff;
+      --panel2: #eef6f5;
+      --text: #1c2630;
+      --muted: #66727d;
+      --line: #d8dee5;
+      --accent: #116a73;
+      --accent2: #2f7d4f;
+      --warn: #a75f1f;
+      --bad: #b63b3b;
+      --code: #111820;
+      --codeText: #eef5f8;
+      --shadow: 0 12px 28px rgba(28, 38, 48, 0.08);
+    }
+
+    body.dark {
+      --bg: #161b1f;
+      --panel: #20272d;
+      --panel2: #243537;
+      --text: #edf2f4;
+      --muted: #a8b2bd;
+      --line: #38444f;
+      --accent: #67c1ca;
+      --accent2: #79c995;
+      --warn: #e3ae68;
+      --bad: #f18b8b;
+      --code: #0d1117;
+      --codeText: #e6edf3;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      font-size: clamp(17px, 1.2vw, 20px);
+      line-height: 1.75;
+    }
+
+    button, input, select {
+      font: inherit;
+      font-size: 0.92em;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    h1, h2, h3 { margin: 0; line-height: 1.22; }
+    h1 { font-size: 20px; }
+    h2 {
+      font-size: clamp(28px, 2.8vw, 40px);
+      margin-bottom: 18px;
+    }
+    h3 { font-size: clamp(20px, 1.7vw, 25px); margin-bottom: 10px; }
+    p { margin: 13px 0; }
+    ul, ol { margin: 9px 0 9px 22px; padding: 0; }
+    li { margin: 5px 0; }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    code {
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel2);
+      font-size: 0.94em;
+    }
+
+    pre {
+      margin: 12px 0;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--code);
+      color: var(--codeText);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    table {
+      width: 100%;
+      margin: 16px 0;
+      border-collapse: collapse;
+      font-size: 0.92em;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--panel2); }
+
+    .app {
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel2);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel2);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .bar {
+      height: 9px;
+      margin: 9px 0;
+      border-radius: 99px;
+      background: rgba(102, 114, 125, 0.22);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 480ms ease;
+    }
+
+    .meter {
+      color: var(--accent2);
+      font-size: 13px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .side-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .side-actions button { padding: 8px; }
+
+    .levels {
+      display: grid;
+      gap: 7px;
+      padding-bottom: 16px;
+    }
+
+    .level {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 9px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .level:hover { background: var(--panel2); }
+    .level.active { border-color: var(--accent); background: var(--panel2); }
+    .level.locked { opacity: 0.52; cursor: not-allowed; }
+
+    .level-node {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      font-weight: 700;
+    }
+
+    .level.done .level-node {
+      border-color: var(--accent2);
+      background: rgba(47, 125, 79, 0.12);
+      color: var(--accent2);
+    }
+
+    .level-title b { display: block; font-size: 13px; }
+    .level-title span { display: block; color: var(--muted); font-size: 12px; }
+
+    .main {
+      min-width: 0;
+      padding: 36px clamp(22px, 5vw, 72px) 88px;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(102, 114, 125, 0.28);
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+
+    .dot:hover { transform: scale(1.18); }
+    .dot.past { background: var(--accent2); }
+    .dot.cur { background: var(--accent); transform: scale(1.18); }
+
+    .lesson {
+      min-height: calc(100vh - 132px);
+      padding: clamp(30px, 3.6vw, 56px) clamp(32px, 4.2vw, 64px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      animation: slide 260ms ease;
+    }
+
+    @keyframes slide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .kicker {
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: 0.8em;
+      font-weight: 700;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      padding: 12px 0;
+      background: var(--bg);
+    }
+
+    .btn {
+      padding: 9px 13px;
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.warn {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .note, .take, .hint {
+      margin: 18px 0;
+      padding: 13px 18px;
+      border-radius: 8px;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      background: var(--panel2);
+    }
+
+    .take {
+      border-left: 4px solid var(--accent2);
+      background: rgba(47, 125, 79, 0.10);
+    }
+
+    .hint {
+      color: var(--muted);
+      background: rgba(102, 114, 125, 0.10);
+      font-size: 0.84em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chip.good { border-color: var(--accent2); color: var(--accent2); }
+    .chip.warn { border-color: var(--warn); color: var(--warn); }
+    .chip.bad { border-color: var(--bad); color: var(--bad); }
+
+    .demo {
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel2);
+      font-weight: 700;
+    }
+
+    .demo-body { padding: 13px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .panel {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .actions button,
+    .actions select {
+      padding: 8px 10px;
+    }
+
+    .actions select,
+    input[type="text"] {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .flow-node {
+      min-height: 86px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .flow-node b {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent);
+    }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .route-card {
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      cursor: pointer;
+    }
+
+    .route-card:hover,
+    .route-card.sel {
+      border-color: var(--accent);
+      background: var(--panel2);
+    }
+
+    .log {
+      display: grid;
+      gap: 7px;
+      margin-top: 9px;
+      font-size: 14px;
+    }
+
+    .log-line {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .phase-box {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      font-size: 14px;
+    }
+
+    .phase-box b { color: var(--accent); }
+
+    .run-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .step-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .step-chip {
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .step-chip.on {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .badge.good {
+      background: rgba(47, 125, 79, 0.14);
+      color: var(--accent2);
+    }
+
+    .badge.warn {
+      background: rgba(167, 95, 31, 0.14);
+      color: var(--warn);
+    }
+
+    .msg {
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      animation: fade 180ms ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .msg .role {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .msg-user { background: rgba(17, 106, 115, 0.08); }
+    .msg-assistant { background: rgba(47, 125, 79, 0.09); }
+    .msg-tool { background: rgba(167, 95, 31, 0.10); }
+
+    .tcall {
+      display: block;
+      margin-top: 5px;
+      color: var(--warn);
+      font-size: 12px;
+    }
+
+    .evt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--panel);
+      font-size: 13px;
+      animation: fade 180ms ease;
+    }
+
+    .evt-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .quiz-q {
+      margin: 12px 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .quiz-opt.sel {
+      border-color: var(--accent);
+      background: var(--panel2);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--accent2);
+      background: rgba(47, 125, 79, 0.12);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--bad);
+      background: rgba(182, 59, 59, 0.12);
+    }
+
+    .quiz-fb {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .quiz-fb.show.ok {
+      display: block;
+      background: rgba(47, 125, 79, 0.12);
+      color: var(--accent2);
+    }
+
+    .quiz-fb.show.no {
+      display: block;
+      background: rgba(182, 59, 59, 0.12);
+      color: var(--bad);
+    }
+
+    .celebrate {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid var(--accent2);
+      border-radius: 8px;
+      background: rgba(47, 125, 79, 0.10);
+    }
+
+    .celebrate.show {
+      display: block;
+      animation: pop 300ms ease;
+    }
+
+    @keyframes pop {
+      0% { opacity: 0; transform: scale(0.94); }
+      70% { transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      max-width: 320px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .matrix div {
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .matrix b { display: block; margin-bottom: 5px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .side {
+        position: static;
+        height: auto;
+        gap: 10px;
+        padding: 14px 16px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .levels {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+      .level {
+        min-width: 112px;
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 5px;
+        text-align: center;
+      }
+      .level-title span {
+        display: none;
+      }
+      .main { padding: 16px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .lesson { min-height: 0; }
+      .stage { padding-bottom: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>Agent 知识闯关</h1>
+          <p>从概念到工程流程</p>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div class="progress-top">
+          <span>经验值</span>
+          <span><b id="xpNum">0</b> / <span id="xpTotal">0</span> XP</span>
+        </div>
+        <div class="bar"><span id="xpFill"></span></div>
+        <div class="meter" id="xpMarks"></div>
+      </div>
+
+      <div class="side-actions">
+        <button id="themeBtn" type="button">Light</button>
+        <button id="resetBtn" type="button">重置进度</button>
+      </div>
+
+      <div class="levels" id="levelList"></div>
+    </aside>
+
+    <main class="main">
+      <div class="stage" id="stage"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LEGACY_PROG_KEY = "agent-knowledge-quest-progress-v1";
+    const LEGACY_THEME_KEY = "agent-knowledge-quest-theme-v1";
+    const PROG_KEY = "learn-agent-progress-v1";
+    const THEME_KEY = "learn-agent-theme-v1";
+    const XP_PER_LEVEL = 100;
+
+    function esc(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function load(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+      catch { return fallback; }
+    }
+
+    function loadWithLegacy(key, legacyKey, fallback) {
+      const value = load(key, undefined);
+      if (value !== undefined) return value;
+      const legacyValue = load(legacyKey, undefined);
+      return legacyValue !== undefined ? legacyValue : fallback;
+    }
+
+    function save(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); }
+      catch {}
+    }
+
+    function step(title, html, init) {
+      return { title, html, init };
+    }
+
+    const QUIZZES = {
+      l1: {
+        q: "Agent 和普通 Chatbot 最核心的区别是什么？",
+        opts: ["Agent 只会聊天", "Agent 围绕目标做决策和行动，Chatbot 主要生成回复", "Chatbot 一定不能用 LLM", "Agent 不需要上下文"],
+        answer: 1,
+        explain: "Chatbot 重点是回复；Agent 重点是围绕目标做决策、调工具、多步执行。"
+      },
+      l2: {
+        q: "intent、slots、confidence、riskLevel 里，哪个表示任务参数？",
+        opts: ["intent", "slots", "confidence", "riskLevel"],
+        answer: 1,
+        explain: "slots 是槽位/参数，比如订单号、时间、金额。"
+      },
+      l3: {
+        q: "低置信度时，最稳妥的路由是什么？",
+        opts: ["直接执行工具", "ask for clarification", "默认走 RAG", "删除 pending task"],
+        answer: 1,
+        explain: "低置信度说明系统不确定用户意图，应先澄清。"
+      },
+      l4: {
+        q: "hybrid search 指什么？",
+        opts: ["只用向量检索", "vector search + BM25 keyword search", "只用 LLM 记忆", "先发邮件再搜索"],
+        answer: 1,
+        explain: "hybrid search 同时用语义检索和关键词检索，两路召回后合并精排。"
+      },
+      l5: {
+        q: "Tool Use 里，LLM 不应该负责什么？",
+        opts: ["选择工具", "生成参数", "真正执行外部操作", "解释工具结果"],
+        answer: 2,
+        explain: "LLM 只能提出 tool call；runtime 代码负责校验、权限和执行。"
+      },
+      l6: {
+        q: "Planner 和 ReAct 的区别是什么？",
+        opts: ["Planner 先计划再执行，ReAct 执行一步看结果再决策", "ReAct 只能聊天", "Planner 不会拆任务", "两者完全一样"],
+        answer: 0,
+        explain: "流程固定用 Planner；下一步依赖上一步结果时用 ReAct。"
+      },
+      l7: {
+        q: "用户说“确认”时，系统优先匹配什么？",
+        opts: ["所有 pending tasks", "当前 active task 的 expected input", "随机选择一个任务", "重新训练模型"],
+        answer: 1,
+        explain: "短回复先匹配 active task，避免歧义。"
+      },
+      l8: {
+        q: "哪些情况最典型地触发 human-in-the-loop？",
+        opts: ["高风险写操作或需要审批", "普通问候", "低风险查询", "只读 RAG 检索"],
+        answer: 0,
+        explain: "退款、删除、发正式邮件、改权限等高风险操作需要人工确认。"
+      },
+      l9: {
+        q: "Agent 日志最重要的作用是什么？",
+        opts: ["让页面更好看", "记录决策链路，方便排查和审计", "替代权限控制", "隐藏工具错误"],
+        answer: 1,
+        explain: "日志要记录 intent、route、RAG evidence、tool call、审批和错误重试。"
+      },
+      l10: {
+        q: "“帮我退昨天那笔订单”的正确处理顺序是什么？",
+        opts: ["直接退款", "识别意图 -> 补订单 -> 高风险确认 -> 执行工具", "只走普通聊天", "先删除订单"],
+        answer: 1,
+        explain: "这是缺槽位且高风险的工具操作，必须补信息并确认。"
+      }
+    };
+
+    const LEVELS = [
+      {
+        id: "l1",
+        title: "Agent vs Chatbot",
+        steps: [
+          step("先把定义说成人话",
+            '<p><strong>Chatbot</strong> 可以理解成自然语言问答工具，主要是你问我答。</p>' +
+            '<p><strong>Agent</strong> 更像目标执行系统：用户给它一个目标，它会根据当前情况判断下一步，可能查资料、调工具、补信息、让人确认，最后尽量完成目标。</p>' +
+            '<table><tr><th></th><th>普通 Chatbot</th><th>Agent</th></tr>' +
+            '<tr><td>目标</td><td>生成一段回复</td><td>推进一个任务</td></tr>' +
+            '<tr><td>上下文</td><td>主要看当前对话</td><td>还要看任务状态、工具结果和风险</td></tr>' +
+            '<tr><td>动作</td><td>通常只输出文本</td><td>可以检索、规划、调用工具、等待确认</td></tr></table>' +
+            '<div class="take"><b>一句话记法：</b>Chatbot 主要负责回复；Agent 负责完成目标。聊天是 Agent 可以具备的一种能力，但 Agent 不止聊天。</div>'),
+          step("Agent 的基础积木",
+            '<div class="flow">' +
+            '<div class="flow-node"><b>理解</b>识别用户想干什么</div>' +
+            '<div class="flow-node"><b>状态</b>记住当前任务进行到哪</div>' +
+            '<div class="flow-node"><b>检索</b>需要知识时找 evidence</div>' +
+            '<div class="flow-node"><b>工具</b>需要行动时调用 API</div>' +
+            '<div class="flow-node"><b>循环</b>多步任务一步步推进</div>' +
+            '<div class="flow-node"><b>风控</b>高风险时让人确认</div>' +
+            '</div>'),
+          step("不要把 Agent 讲成玄学",
+            '<p>不要说“我写个 prompt 让模型自己做”。更稳的说法是：</p>' +
+            '<pre>用户输入\n-> 意图识别\n-> Orchestrator 路由\n-> RAG / Tool Use / Planner / ReAct / HITL\n-> 汇总回复</pre>' +
+            '<p>LLM 负责理解、推理和生成；runtime 负责状态、权限、校验、工具执行、审计和风控。</p>')
+        ]
+      },
+      {
+        id: "l2",
+        title: "Intent Router",
+        steps: [
+          step("意图识别到底做什么",
+            '<p>意图识别不是只分类。它要把自然语言变成结构化任务信息。</p>' +
+            '<table><tr><th>字段</th><th>意思</th><th>例子</th></tr>' +
+            '<tr><td><code>intent</code></td><td>用户想做的任务类型</td><td><code>refund_order</code></td></tr>' +
+            '<tr><td><code>slots</code></td><td>任务参数</td><td><code>orderId=123</code></td></tr>' +
+            '<tr><td><code>confidence</code></td><td>模型有多确定</td><td><code>0.92</code></td></tr>' +
+            '<tr><td><code>riskLevel</code></td><td>操作风险</td><td><code>high</code></td></tr></table>'),
+          step("Router 只理解，不执行",
+            '<p>生产里常把 Router 做成一个轻量 LLM 调用。它不回答用户，不执行工具，只输出 JSON。</p>' +
+            '<pre>{\n  "intent": "refund_order",\n  "slots": { "time": "yesterday" },\n  "missingSlots": ["orderId"],\n  "confidence": 0.82,\n  "riskLevel": "high"\n}</pre>' +
+            '<p>后面的 Orchestrator 再根据这些字段决定下一步。</p>'),
+          step("动手：看输入变成 JSON",
+            '<p>选择一句用户输入，观察 Router 输出。</p>' +
+            '<div class="demo"><div class="demo-head"><span>Router Demo</span><span>只做语义识别</span></div><div class="demo-body">' +
+            '<div class="actions"><select id="routerPick"></select><button class="btn primary" id="routerRun">识别</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">用户输入</div><div id="routerText"></div></div>' +
+            '<div class="panel"><div class="panel-title">IntentResult</div><pre id="routerOut">{}</pre></div></div></div></div>',
+            initRouterDemo)
+        ]
+      },
+      {
+        id: "l3",
+        title: "Orchestrator 路由",
+        steps: [
+          step("Orchestrator 是中控",
+            '<p><strong>Intent Router</strong> 负责理解；<strong>Orchestrator</strong> 负责调度。</p>' +
+            '<pre>缺信息 -> clarification / slot filling\n低置信度 -> clarification\n知识问题 -> RAG\n简单低风险动作 -> Tool Use\n高风险动作 -> Human-in-the-loop\n复杂固定流程 -> Planner\n复杂动态流程 -> ReAct\n普通聊天 -> LLM Chat</pre>'),
+          step("Clarification 的三个场景",
+            '<table><tr><th>情况</th><th>名字</th><th>例子</th></tr>' +
+            '<tr><td>不确定用户意图</td><td>clarification</td><td>“你是要查订单还是退款？”</td></tr>' +
+            '<tr><td>缺参数</td><td>slot filling</td><td>“请提供订单号。”</td></tr>' +
+            '<tr><td>多个候选</td><td>disambiguation</td><td>“你昨天有 3 笔订单，要选哪笔？”</td></tr></table>'),
+          step("动手：点案例看路由",
+            '<div class="demo"><div class="demo-head"><span>Route Demo</span><span>代码根据结构化结果分流</span></div><div class="demo-body">' +
+            '<div class="route-grid" id="routeCards"></div>' +
+            '<div class="panel" style="margin-top:12px"><div class="panel-title">路由结果</div><pre id="routeOut"></pre></div>' +
+            '</div></div>',
+            initRouteDemo)
+        ]
+      },
+      {
+        id: "l4",
+        title: "RAG",
+        steps: [
+          step("RAG 是先检索再生成",
+            '<p><strong>RAG</strong> = Retrieval-Augmented Generation，检索增强生成。</p>' +
+            '<p>模型回答前先去知识库、文档库或数据库查资料，把查到的 <code>evidence</code> 放进上下文，再让模型基于证据回答。</p>' +
+            '<div class="take"><b>一句话记法：</b>没 evidence 就不编；证据冲突就说明冲突；重要结论最好能追溯来源。</div>'),
+          step("vector search、BM25、rerank",
+            '<table><tr><th>词</th><th>人话</th><th>适合什么</th></tr>' +
+            '<tr><td>vector search</td><td>按意思找</td><td>“退钱”匹配“退款”</td></tr>' +
+            '<tr><td>BM25</td><td>按字面词找</td><td>错误码、订单号、API 名</td></tr>' +
+            '<tr><td>hybrid search</td><td>两路一起搜</td><td>召回更稳</td></tr>' +
+            '<tr><td>rerank</td><td>粗召回后精排</td><td>把最相关证据放前面</td></tr></table>'),
+          step("动手：RAG 召回和精排",
+            '<div class="demo"><div class="demo-head"><span>RAG Demo</span><span>vector + BM25 -> rerank -> evidence</span></div><div class="demo-body">' +
+            '<div class="actions"><select id="ragPick"></select><button class="btn primary" id="ragRun">检索</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">vector search</div><div id="ragVector" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">BM25 keyword search</div><div id="ragBm25" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">rerank 后的 evidence</div><div id="ragEvidence" class="log"></div></div></div>' +
+            '<div class="panel" style="margin-top:12px"><div class="panel-title">grounded answer</div><div id="ragAnswer"></div></div>' +
+            '</div></div>',
+            initRagDemo)
+        ]
+      },
+      {
+        id: "l5",
+        title: "Tool Use",
+        steps: [
+          step("Tool Use 的职责边界",
+            '<p>Tool Use 是让 Agent 调外部工具或 API，比如查订单、发邮件、退款、执行内部服务。</p>' +
+            '<table><tr><th>LLM 负责</th><th>runtime 负责</th></tr>' +
+            '<tr><td>判断要不要调用工具</td><td>按 schema 校验参数</td></tr>' +
+            '<tr><td>选择工具</td><td>检查权限和风险</td></tr>' +
+            '<tr><td>生成参数</td><td>真正执行工具并记录日志</td></tr></table>'),
+          step("为什么要 schema",
+            '<p>schema 是工具调用契约。它定义字段名、类型、必填项和取值范围。</p>' +
+            '<pre>{\n  "name": "get_order",\n  "inputSchema": {\n    "orderId": "string"\n  },\n  "riskLevel": "read"\n}</pre>' +
+            '<p>schema 既约束 LLM 怎么传参，也方便 runtime 校验。</p>'),
+          step("动手：一轮工具调用",
+            '<div class="demo"><div class="demo-head"><span>Tool Demo</span><span>toolCall -> validate -> execute -> toolResult</span></div><div class="demo-body">' +
+            '<div class="phase-box" id="toolPhase">点击“执行下一步”开始。</div>' +
+            '<div class="run-meta">event：<span class="badge" id="toolEvent">—</span><span id="toolSource"></span></div>' +
+            '<div class="step-row" id="toolSteps"></div>' +
+            '<div class="actions"><button class="btn primary" id="toolNext">执行下一步</button><button class="btn" id="toolAuto">自动播放</button><button class="btn" id="toolReset">重置</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">message context</div><div id="toolLog" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">current event</div><pre id="toolState"></pre></div></div>' +
+            '</div></div>',
+            initToolDemo)
+        ]
+      },
+      {
+        id: "l6",
+        title: "Planner vs ReAct",
+        steps: [
+          step("什么时候走 Planner",
+            '<p><strong>Planner</strong> 是先把任务拆成计划，再按计划执行。</p>' +
+            '<p>适合流程稳定、步骤能提前确定的任务，比如生成周报：查订单数据、查退款数据、查用户增长数据、汇总报告。</p>'),
+          step("什么时候走 ReAct",
+            '<p><strong>ReAct</strong> = Reasoning and Acting。它是边推理边行动的 loop。</p>' +
+            '<pre>decide -> act -> observe -> update context -> decide again</pre>' +
+            '<p>适合下一步依赖上一步结果的任务，比如排查订单为什么没发货。</p>'),
+          step("动手：ReAct loop 单步推演",
+            '<div class="demo"><div class="demo-head"><span>ReAct Demo</span><span>执行一步，看结果，再决定</span></div><div class="demo-body">' +
+            '<div class="phase-box" id="reactPhase">点击“演示下一步”启动 loop。</div>' +
+            '<div class="run-meta">turn：<span class="badge good" id="reactTurn">0</span> stop：<span class="badge" id="reactStop">—</span><span id="reactSource"></span></div>' +
+            '<div class="step-row" id="reactSteps"></div>' +
+            '<div class="actions"><button class="btn primary" id="reactNext">演示下一步</button><button class="btn" id="reactAuto">自动播放</button><button class="btn" id="reactReset">重置</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">loop trace</div><div id="reactLog" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">当前 observation</div><pre id="reactObs"></pre></div></div>' +
+            '</div></div>',
+            initReactDemo)
+        ]
+      },
+      {
+        id: "l7",
+        title: "Conversation State",
+        steps: [
+          step("多轮靠状态机，不靠每轮重猜",
+            '<p>多轮会话里，系统每轮先读取 <code>conversation state</code>，看有没有 <code>active task</code>、<code>missing slots</code>、<code>pending action</code>。</p>' +
+            '<pre>当前任务补信息：填 slots，active task 继续\n恢复旧任务：pending task -> active task，再填 slots 继续\n短回复：确认 / 算了 / 第二个，优先匹配 active task</pre>'),
+          step("active task、pending task、pending action",
+            '<table><tr><th>词</th><th>意思</th></tr>' +
+            '<tr><td>active task</td><td>当前聚焦任务，一般只有一个</td></tr>' +
+            '<tr><td>pending task</td><td>暂停中或等待恢复的任务，可以多个</td></tr>' +
+            '<tr><td>pending action</td><td>等待确认的具体动作，比如退款工具调用</td></tr></table>'),
+          step("动手：状态机流转",
+            '<div class="demo"><div class="demo-head"><span>State Demo</span><span>active / pending / expected input</span></div><div class="demo-body">' +
+            '<div class="actions"><button class="btn" id="stateStart">开始退款</button><button class="btn" id="stateSwitch">切到周报</button><button class="btn" id="stateResume">继续退款</button><button class="btn" id="stateSecond">第二个</button><button class="btn" id="stateConfirm">确认</button><button class="btn warn" id="stateCancel">算了</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">事件</div><div id="stateLog" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">conversation state</div><pre id="stateJson"></pre></div></div>' +
+            '</div></div>',
+            initStateDemo)
+        ]
+      },
+      {
+        id: "l8",
+        title: "Human-in-the-loop",
+        steps: [
+          step("HITL 不是普通追问",
+            '<p><strong>Human-in-the-loop</strong> 是高风险或需要审批时，让人确认后再继续。</p>' +
+            '<p>缺信息、多个候选一般叫 clarification；退款、删除、发正式邮件、改权限才是典型 HITL。</p>'),
+          step("pending action 怎么恢复",
+            '<p>系统准备执行高风险动作时，不是直接调工具，而是保存一个 pending action。</p>' +
+            '<pre>{\n  "tool": "refund_order",\n  "args": { "orderId": "ord_2" },\n  "riskLevel": "high",\n  "status": "waiting_for_approval"\n}</pre>' +
+            '<p>用户确认后，runtime 再检查权限、时效和参数，然后执行。</p>'),
+          step("动手：审批暂停点",
+            '<div class="demo"><div class="demo-head"><span>HITL Demo</span><span>高风险动作先暂停</span></div><div class="demo-body">' +
+            '<div class="actions"><button class="btn primary" id="hitlPrepare">准备退款</button><button class="btn" id="hitlApprove">确认执行</button><button class="btn warn" id="hitlReject">拒绝</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">用户可见审批文案</div><div id="hitlText"></div></div>' +
+            '<div class="panel"><div class="panel-title">pending action</div><pre id="hitlJson"></pre></div></div>' +
+            '</div></div>',
+            initHitlDemo)
+        ]
+      },
+      {
+        id: "l9",
+        title: "安全、日志、评测",
+        steps: [
+          step("上线前的安全控制",
+            '<div class="matrix">' +
+            '<div><b>权限</b>用户只能访问自己有权限的数据和工具</div>' +
+            '<div><b>风险分级</b>只读低风险可自动，高风险必须审批</div>' +
+            '<div><b>参数校验</b>所有 tool call 按 schema 校验</div>' +
+            '<div><b>限流超时</b>防止无限循环和打爆下游</div>' +
+            '<div><b>审计日志</b>记录决策链路和审批记录</div>' +
+            '<div><b>脱敏</b>日志和模型上下文避免泄露隐私/密钥</div>' +
+            '</div>'),
+          step("日志应该记录什么",
+            '<pre>user input\nintent / slots / confidence / riskLevel\nroute\nRAG query / evidence\ntool call / args / result\nHITL approval / rejection\nerrors / retries\nfinal answer</pre>' +
+            '<p>注意：日志要可观测，但敏感数据要脱敏。</p>'),
+          step("怎么评估 Agent",
+            '<table><tr><th>指标</th><th>看什么</th></tr>' +
+            '<tr><td>任务成功率</td><td>用户目标有没有完成</td></tr>' +
+            '<tr><td>意图识别准确率</td><td>intent 和 slots 是否正确</td></tr>' +
+            '<tr><td>RAG 命中率</td><td>evidence 是否相关，答案是否 grounded</td></tr>' +
+            '<tr><td>工具调用正确率</td><td>工具和参数是否正确</td></tr>' +
+            '<tr><td>安全拦截率</td><td>高风险是否被拦截</td></tr>' +
+            '<tr><td>多轮状态正确性</td><td>确认、取消、第二个是否指向正确任务</td></tr></table>')
+        ]
+      },
+      {
+        id: "l10",
+        title: "综合链路推演",
+        steps: [
+          step("链路推演模板",
+            '<p>遇到完整需求，不要先堆概念，按执行链路拆。</p>' +
+            '<pre>1. 先做 intent router\n2. 看 slots 是否完整\n3. Orchestrator 路由\n4. 需要 RAG 就检索 evidence\n5. 需要工具就 schema 校验、权限检查\n6. 高风险就 HITL\n7. 多步动态任务走 ReAct\n8. 记录日志并返回结果</pre>'),
+          step("题：帮我退昨天那笔订单",
+            '<p>这句话同时包含三件事：</p>' +
+            '<ul><li>intent 明确：<code>refund_order</code></li><li>slot 不完整：只有 <code>time=yesterday</code>，缺 <code>orderId</code></li><li>riskLevel 高：退款会产生真实副作用</li></ul>' +
+            '<p>所以正确处理是：先查昨天订单并让用户选择，再创建 pending action，用户确认后执行退款工具。</p>'),
+          step("动手：完整链路推演",
+            '<div class="demo"><div class="demo-head"><span>Case Demo</span><span>intent -> slot filling -> HITL -> tool</span></div><div class="demo-body">' +
+            '<div class="actions"><button class="btn primary" id="caseNext">演示下一步</button><button class="btn" id="caseReset">重置</button></div>' +
+            '<div class="grid"><div class="panel"><div class="panel-title">链路</div><div id="caseLog" class="log"></div></div>' +
+            '<div class="panel"><div class="panel-title">当前结构化状态</div><pre id="caseJson"></pre></div></div>' +
+            '</div></div>',
+            initCaseDemo),
+          step("总收尾句",
+            '<div class="take"><b>记忆句：</b>我会把 Agent 做成一个有状态的决策系统。LLM 负责理解、规划和生成；业务 runtime 负责状态、检索、工具执行、权限、参数校验、日志和风险控制。缺信息就澄清，知识问题走 RAG，低风险动作走 Tool Use，高风险进入 human-in-the-loop，复杂动态任务走 ReAct。</div>')
+        ]
+      }
+    ];
+
+    let progress = loadWithLegacy(PROG_KEY, LEGACY_PROG_KEY, {});
+    let currentLevel = 0;
+    let currentStep = 0;
+    let toastTimer = null;
+
+    function totalXp() { return LEVELS.length * XP_PER_LEVEL; }
+    function clearedCount() { return LEVELS.filter(level => progress[level.id]).length; }
+    function unlocked(index) { return index === 0 || progress[LEVELS[index - 1].id]; }
+    function totalSteps(level) { return level.steps.length + 1; }
+
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function renderSidebar() {
+      const cleared = clearedCount();
+      const xp = cleared * XP_PER_LEVEL;
+      document.getElementById("xpNum").textContent = xp;
+      document.getElementById("xpTotal").textContent = totalXp();
+      document.getElementById("xpFill").style.width = (xp / totalXp() * 100) + "%";
+      document.getElementById("xpMarks").textContent = "★".repeat(cleared) + "☆".repeat(LEVELS.length - cleared);
+
+      const list = document.getElementById("levelList");
+      list.innerHTML = LEVELS.map((level, index) => {
+        const done = !!progress[level.id];
+        const lock = !unlocked(index);
+        const active = index === currentLevel;
+        const node = lock ? "锁" : done ? "✓" : String(index + 1);
+        return '<div class="level ' + (active ? "active " : "") + (done ? "done " : "") + (lock ? "locked" : "") + '" data-index="' + index + '">' +
+          '<div class="level-node">' + node + '</div>' +
+          '<div class="level-title"><b>关卡 ' + (index + 1) + '</b><span>' + esc(level.title) + '</span></div></div>';
+      }).join("");
+
+      list.querySelectorAll(".level").forEach(item => {
+        item.onclick = () => {
+          const index = Number(item.dataset.index);
+          if (!unlocked(index)) {
+            toast("先通关上一关");
+            return;
+          }
+          gotoLevel(index, 0);
+        };
+      });
+    }
+
+    function renderStep() {
+      const level = LEVELS[currentLevel];
+      const total = totalSteps(level);
+      const isQuiz = currentStep === total - 1;
+      let dots = "";
+      for (let i = 0; i < total; i++) {
+        dots += '<div class="dot ' + (i === currentStep ? "cur" : i < currentStep ? "past" : "") + '" data-step="' + i + '"></div>';
+      }
+
+      let html = '<div class="topbar"><div class="crumb">关卡 ' + (currentLevel + 1) + ' / ' + LEVELS.length + ' · <b>' + esc(level.title) + '</b></div><div class="dots">' + dots + '</div></div>';
+      html += '<section class="lesson">';
+
+      if (isQuiz) {
+        const quiz = QUIZZES[level.id];
+        html += '<div class="kicker">通关测验 · 第 ' + total + ' / ' + total + ' 步</div>';
+        html += '<h2>测验</h2>';
+        html += '<p class="hint">答对后解锁下一关。选错可以重试。</p>';
+        html += '<div class="quiz-q">' + esc(quiz.q) + '</div>';
+        html += shuffle(quiz.opts.map((_, index) => index))
+          .map(index => '<button class="quiz-opt" data-index="' + index + '">' + esc(quiz.opts[index]) + '</button>')
+          .join("");
+        html += '<div class="quiz-fb" id="quizFb"></div>';
+        html += '<div class="actions"><button class="btn primary" id="quizSubmit" disabled>提交答案</button></div>';
+        html += '<div class="celebrate" id="celebrate"><b>通关。</b> +' + XP_PER_LEVEL + ' XP。' + (currentLevel < LEVELS.length - 1 ? "下一关已解锁。" : "全部关卡已完成。") + '</div>';
+      } else {
+        const current = level.steps[currentStep];
+        html += '<div class="kicker">第 ' + (currentStep + 1) + ' / ' + total + ' 步</div>';
+        html += '<h2>' + esc(current.title) + '</h2>';
+        html += current.html;
+      }
+
+      html += '</section>';
+      html += '<div class="footer">';
+      html += currentStep > 0 ? '<button class="btn" id="prevStep">上一步</button>' : (currentLevel > 0 ? '<button class="btn" id="prevLevel">上一关</button>' : '<span></span>');
+      if (isQuiz) {
+        if (progress[level.id]) {
+          html += currentLevel < LEVELS.length - 1 ? '<button class="btn primary" id="nextLevel">进入下一关</button>' : '<button class="btn primary" id="homeBtn">回到第一关</button>';
+        } else {
+          html += '<button class="btn" disabled>答对后继续</button>';
+        }
+      } else {
+        html += '<button class="btn primary" id="nextStep">下一步</button>';
+      }
+      html += '</div>';
+
+      const stage = document.getElementById("stage");
+      stage.innerHTML = html;
+
+      stage.querySelectorAll(".dot").forEach(dot => {
+        dot.onclick = () => {
+          currentStep = Number(dot.dataset.step);
+          renderStep();
+          window.scrollTo(0, 0);
+        };
+      });
+
+      bind("prevStep", () => { currentStep--; renderStep(); window.scrollTo(0, 0); });
+      bind("nextStep", () => { currentStep++; renderStep(); window.scrollTo(0, 0); });
+      bind("prevLevel", () => gotoLevel(currentLevel - 1, totalSteps(LEVELS[currentLevel - 1]) - 1));
+      bind("nextLevel", () => gotoLevel(currentLevel + 1, 0));
+      bind("homeBtn", () => gotoLevel(0, 0));
+
+      if (isQuiz) bindQuiz(level);
+      else {
+        const init = level.steps[currentStep].init;
+        if (init) init();
+      }
+    }
+
+    function bind(id, fn) {
+      const el = document.getElementById(id);
+      if (el) el.onclick = fn;
+    }
+
+    function gotoLevel(index, stepIndex) {
+      if (!unlocked(index)) {
+        toast("该关卡尚未解锁");
+        return;
+      }
+      currentLevel = index;
+      currentStep = stepIndex;
+      renderStep();
+      renderSidebar();
+      window.scrollTo(0, 0);
+    }
+
+    function shuffle(items) {
+      const copy = items.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function bindQuiz(level) {
+      const quiz = QUIZZES[level.id];
+      const options = Array.from(document.querySelectorAll(".quiz-opt"));
+      const submit = document.getElementById("quizSubmit");
+      const fb = document.getElementById("quizFb");
+      const celebrate = document.getElementById("celebrate");
+      const correct = options.find(option => Number(option.dataset.index) === quiz.answer);
+      let selected = null;
+
+      if (progress[level.id]) {
+        if (correct) correct.classList.add("correct");
+        submit.style.display = "none";
+        fb.className = "quiz-fb show ok";
+          fb.textContent = "✓ " + quiz.explain;
+        celebrate.classList.add("show");
+        return;
+      }
+
+      options.forEach(option => {
+        option.onclick = () => {
+          options.forEach(o => o.classList.remove("sel"));
+          option.classList.add("sel");
+          selected = Number(option.dataset.index);
+          submit.disabled = false;
+        };
+      });
+
+      submit.onclick = () => {
+        if (selected === null) return;
+        if (selected === quiz.answer) {
+          if (correct) correct.classList.add("correct");
+          fb.className = "quiz-fb show ok";
+          fb.textContent = "✓ 正确！" + quiz.explain;
+          submit.style.display = "none";
+          const wasDone = !!progress[level.id];
+          progress[level.id] = true;
+          save(PROG_KEY, progress);
+          celebrate.classList.add("show");
+          renderSidebar();
+          if (!wasDone) toast("关卡 " + (currentLevel + 1) + " 通关，+" + XP_PER_LEVEL + " XP");
+          renderStep();
+        } else {
+          const wrong = options.find(option => Number(option.dataset.index) === selected);
+          if (wrong) wrong.classList.add("wrong");
+          fb.className = "quiz-fb show no";
+          fb.textContent = "✗ 再想想。" + quiz.explain;
+          setTimeout(() => {
+            options.forEach(o => o.classList.remove("wrong", "sel"));
+            selected = null;
+            submit.disabled = true;
+            fb.className = "quiz-fb";
+          }, 1400);
+        }
+      };
+    }
+
+    function renderJson(id, value) {
+      document.getElementById(id).textContent = JSON.stringify(value, null, 2);
+    }
+
+    function addLog(id, text, cls) {
+      const el = document.getElementById(id);
+      const div = document.createElement("div");
+      div.className = "log-line " + (cls || "");
+      div.innerHTML = text;
+      el.appendChild(div);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function msgHtml(role, label, text, tool) {
+      return '<div class="msg msg-' + role + '"><span class="role">' + esc(label) + '</span>' +
+        esc(text) + (tool ? '<span class="tcall">→ toolCall: ' + esc(tool) + '</span>' : '') + '</div>';
+    }
+
+    function evtHtml(text) {
+      return '<div class="evt"><span class="evt-dot"></span>' + esc(text) + '</div>';
+    }
+
+    function chipsHtml(items, activeCount) {
+      return items.map((item, index) => '<span class="step-chip ' + (index < activeCount ? "on" : "") + '">' + esc(item) + '</span>').join("");
+    }
+
+    function initRouterDemo() {
+      const cases = [
+        ["帮我把昨天那笔订单退了", { intent: "refund_order", slots: { time: "yesterday" }, missingSlots: ["orderId"], confidence: 0.82, riskLevel: "high", needsTool: true }],
+        ["退款政策是什么？", { intent: "retrieve_knowledge", slots: { topic: "退款政策" }, missingSlots: [], confidence: 0.91, riskLevel: "low", needsRetrieval: true }],
+        ["确认", { intent: "confirm", slots: {}, missingSlots: [], confidence: 0.96, riskLevel: "depends_on_pending_action", controlIntent: true }],
+        ["帮我看看订单 123 为什么没发货，如果是库存问题就通知仓库", { intent: "diagnose_shipping_issue", slots: { orderId: "123" }, missingSlots: [], confidence: 0.88, riskLevel: "medium", complexity: "multi_step_dynamic" }]
+      ];
+      const pick = document.getElementById("routerPick");
+      pick.innerHTML = cases.map((c, i) => '<option value="' + i + '">' + esc(c[0]) + '</option>').join("");
+      const run = () => {
+        const [text, result] = cases[Number(pick.value)];
+        document.getElementById("routerText").textContent = text;
+        renderJson("routerOut", result);
+      };
+      document.getElementById("routerRun").onclick = run;
+      pick.onchange = run;
+      run();
+    }
+
+    function initRouteDemo() {
+      const cases = [
+        ["缺订单号", "missingSlots = ['orderId']", "ask for clarification / slot filling"],
+        ["问退款政策", "intent = retrieve_knowledge", "run RAG"],
+        ["查订单 123", "intent = get_order, risk = low", "Tool Use: get_order"],
+        ["删除用户", "riskLevel = high", "Human-in-the-loop"],
+        ["生成周报", "multi_step_fixed", "Planner"],
+        ["诊断没发货原因", "multi_step_dynamic", "ReAct loop"]
+      ];
+      const cards = document.getElementById("routeCards");
+      cards.innerHTML = cases.map((c, i) => '<div class="route-card" data-index="' + i + '"><b>' + esc(c[0]) + '</b><p>' + esc(c[1]) + '</p></div>').join("");
+      cards.querySelectorAll(".route-card").forEach(card => {
+        card.onclick = () => {
+          cards.querySelectorAll(".route-card").forEach(c => c.classList.remove("sel"));
+          card.classList.add("sel");
+          const c = cases[Number(card.dataset.index)];
+          document.getElementById("routeOut").textContent = "Input signal: " + c[1] + "\nRoute: " + c[2];
+        };
+      });
+      cards.querySelector(".route-card").click();
+    }
+
+    function initRagDemo() {
+      const data = [
+        {
+          q: "退款多久到账？",
+          vector: ["售后退款流程", "订单售后 FAQ", "付款失败说明"],
+          bm25: ["退款到账时效政策", "退款状态字段说明"],
+          evidence: ["退款审核通过后，原路退回通常需要 3-5 个工作日。", "大额退款可能需要人工复核。"],
+          answer: "根据退款到账时效政策，审核通过后通常 3-5 个工作日原路退回。"
+        },
+        {
+          q: "ERR_PAYMENT_403 是什么意思？",
+          vector: ["支付失败排查指南", "权限问题处理文档"],
+          bm25: ["ERR_PAYMENT_403 错误码说明", "支付错误码索引"],
+          evidence: ["ERR_PAYMENT_403 表示当前用户没有支付权限。"],
+          answer: "ERR_PAYMENT_403 表示当前用户没有支付权限，应先检查账号权限或支付策略。"
+        }
+      ];
+      const pick = document.getElementById("ragPick");
+      pick.innerHTML = data.map((d, i) => '<option value="' + i + '">' + esc(d.q) + '</option>').join("");
+      const run = () => {
+        const d = data[Number(pick.value)];
+        document.getElementById("ragVector").innerHTML = d.vector.map(x => '<div class="log-line">语义命中：' + esc(x) + '</div>').join("");
+        document.getElementById("ragBm25").innerHTML = d.bm25.map(x => '<div class="log-line">关键词命中：' + esc(x) + '</div>').join("");
+        document.getElementById("ragEvidence").innerHTML = d.evidence.map((x, i) => '<div class="log-line"><b>top ' + (i + 1) + '</b> ' + esc(x) + '</div>').join("");
+        document.getElementById("ragAnswer").textContent = d.answer;
+      };
+      document.getElementById("ragRun").onclick = run;
+      pick.onchange = run;
+      run();
+    }
+
+    function initToolDemo() {
+      let stepIndex = 0;
+      let autoTimer = null;
+      const steps = [
+        { label: "user", event: "message_start(user)", source: "orchestrator: append user message", phase: "用户消息进入 context。", kind: "msg", role: "user", title: "user", text: "查订单 123 状态", state: { role: "user", content: "查订单 123 状态" } },
+        { label: "toolCall", event: "message_update(toolCall)", source: "LLM: choose tool + args", phase: "LLM 选择 get_order，并生成结构化参数。注意：这一步还没有真正执行。", kind: "msg", role: "assistant", title: "assistant", text: "我需要先查订单。", tool: 'get_order({ "orderId": "123" })', state: { tool: "get_order", args: { orderId: "123" } } },
+        { label: "validate", event: "runtime_validate", source: "runtime: schema + permission + risk", phase: "runtime 按 schema 校验参数，再检查用户权限和工具风险。", kind: "evt", eventText: "runtime_validate: schema ok, permission ok, risk=read", state: { schema: { orderId: "string" }, permission: "allowed", riskLevel: "read" } },
+        { label: "execute", event: "tool_execution_end", source: "runtime: execute get_order", phase: "runtime 真正执行外部工具，拿到 toolResult。", kind: "msg", role: "tool", title: "toolResult · get_order", text: '{ "status": "paid", "shippingStatus": "not_shipped" }', state: { status: "paid", shippingStatus: "not_shipped" } },
+        { label: "answer", event: "message_end(assistant)", source: "LLM: answer from toolResult", phase: "LLM 基于 toolResult 组织最终自然语言回复。", kind: "msg", role: "assistant", title: "assistant", text: "订单 123 已支付，当前还没有发货。", state: { answer: "订单 123 已支付，当前还没有发货。" } }
+      ];
+      const next = document.getElementById("toolNext");
+      const auto = document.getElementById("toolAuto");
+      const render = () => {
+        const log = document.getElementById("toolLog");
+        if (!log) return;
+        document.getElementById("toolSteps").innerHTML = chipsHtml(steps.map(step => step.label), stepIndex);
+        document.getElementById("toolPhase").innerHTML = stepIndex === 0
+          ? '点击“执行下一步”开始。'
+          : '<b>' + esc(steps[stepIndex - 1].label) + '</b>：' + esc(steps[stepIndex - 1].phase);
+        document.getElementById("toolEvent").textContent = stepIndex === 0 ? "—" : steps[stepIndex - 1].event;
+        document.getElementById("toolSource").textContent = stepIndex === 0 ? "" : "对应：" + steps[stepIndex - 1].source;
+        log.innerHTML = steps.slice(0, stepIndex).map(step => {
+          if (step.kind === "evt") return evtHtml(step.eventText);
+          return msgHtml(step.role, step.title, step.text, step.tool);
+        }).join("");
+        log.scrollTop = log.scrollHeight;
+        renderJson("toolState", stepIndex === 0 ? {} : steps[stepIndex - 1].state);
+        next.textContent = stepIndex >= steps.length ? "已完成" : "执行下一步";
+        next.disabled = stepIndex >= steps.length;
+      };
+      next.onclick = () => {
+        if (stepIndex < steps.length) stepIndex++;
+        render();
+      };
+      auto.onclick = () => {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          auto.textContent = "自动播放";
+          return;
+        }
+        auto.textContent = "暂停";
+        autoTimer = setInterval(() => {
+          if (!document.getElementById("toolLog") || stepIndex >= steps.length) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            auto.textContent = "自动播放";
+            return;
+          }
+          stepIndex++;
+          render();
+        }, 750);
+      };
+      document.getElementById("toolReset").onclick = () => {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        auto.textContent = "自动播放";
+        stepIndex = 0;
+        render();
+      };
+      render();
+    }
+
+    function initReactDemo() {
+      let index = 0;
+      let autoTimer = null;
+      const trace = [
+        { label: "decide", turn: 1, stop: "false", source: "ReAct: reason about next action", phase: "Reasoning：需要先查订单。", kind: "msg", role: "assistant", title: "assistant · decide", text: "需要先查订单 123。", tool: "get_order", obs: { nextAction: "get_order" } },
+        { label: "act", turn: 1, stop: "false", source: "runtime: execute get_order", phase: "Act：runtime 执行 get_order。", kind: "msg", role: "tool", title: "toolResult · get_order", text: '{ "orderId": "123", "status": "paid", "shipping": "not_shipped" }', obs: { orderId: "123", status: "paid", shipping: "not_shipped" } },
+        { label: "observe", turn: 1, stop: "false", source: "orchestrator: update observation", phase: "Observe：订单没发货，下一步要查库存。", kind: "evt", event: "observe: not_shipped -> need inventory check", obs: { reasonQueryNeeded: true } },
+        { label: "act", turn: 2, stop: "false", source: "runtime: execute get_inventory_status", phase: "Act：继续调用库存工具。", kind: "msg", role: "tool", title: "toolResult · get_inventory_status", text: '{ "sku": "sku_9", "inventory": 0 }', obs: { sku: "sku_9", inventory: 0 } },
+        { label: "decide", turn: 2, stop: "waiting_for_user", source: "risk gate: write action requires approval", phase: "Reasoning：原因已找到；通知仓库是写操作，需要确认。", kind: "msg", role: "assistant", title: "assistant · decide", text: "原因是库存不足。下一步要通知仓库，但这是写操作，先确认。", tool: "ask_approval", obs: { nextAction: "ask_approval" } },
+        { label: "final", turn: 2, stop: "waiting_for_user", source: "stop condition: HITL pause point", phase: "Stop：达到暂停点，等待用户确认。", kind: "msg", role: "assistant", title: "assistant · final", text: "订单 123 未发货是因为库存不足。是否通知仓库？", obs: { done: true, stopReason: "waiting_for_user" } }
+      ];
+      const next = document.getElementById("reactNext");
+      const auto = document.getElementById("reactAuto");
+      const render = () => {
+        const log = document.getElementById("reactLog");
+        if (!log) return;
+        document.getElementById("reactSteps").innerHTML = chipsHtml(trace.map(step => step.label), index);
+        document.getElementById("reactPhase").innerHTML = index === 0
+          ? '点击“演示下一步”启动 loop。'
+          : '<b>' + esc(trace[index - 1].label) + '</b>：' + esc(trace[index - 1].phase);
+        document.getElementById("reactTurn").textContent = index === 0 ? "0" : trace[index - 1].turn;
+        document.getElementById("reactStop").textContent = index === 0 ? "—" : trace[index - 1].stop;
+        document.getElementById("reactSource").textContent = index === 0 ? "" : "对应：" + trace[index - 1].source;
+        log.innerHTML = trace.slice(0, index).map(step => {
+          if (step.kind === "evt") return evtHtml(step.event);
+          return msgHtml(step.role, step.title, step.text, step.tool);
+        }).join("");
+        log.scrollTop = log.scrollHeight;
+        renderJson("reactObs", index === 0 ? {} : trace[index - 1].obs);
+        next.textContent = index >= trace.length ? "loop 已暂停" : "演示下一步";
+        next.disabled = index >= trace.length;
+      };
+      next.onclick = () => { if (index < trace.length) index++; render(); };
+      auto.onclick = () => {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          auto.textContent = "自动播放";
+          return;
+        }
+        auto.textContent = "暂停";
+        autoTimer = setInterval(() => {
+          if (!document.getElementById("reactLog") || index >= trace.length) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            auto.textContent = "自动播放";
+            return;
+          }
+          index++;
+          render();
+        }, 800);
+      };
+      document.getElementById("reactReset").onclick = () => {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        auto.textContent = "自动播放";
+        index = 0;
+        render();
+      };
+      render();
+    }
+
+    function initStateDemo() {
+      let state = { activeTaskId: null, tasks: {}, pendingAction: null };
+      const log = text => addLog("stateLog", esc(text));
+      const show = () => renderJson("stateJson", state);
+      document.getElementById("stateStart").onclick = () => {
+        state.activeTaskId = "refund_1";
+        state.tasks.refund_1 = { type: "refund_order", status: "waiting_for_user_input", missingSlots: ["orderId"], candidates: ["ord_1", "ord_2", "ord_3"] };
+        log("active task = refund_1，等待用户选择订单。");
+        show();
+      };
+      document.getElementById("stateSwitch").onclick = () => {
+        if (state.activeTaskId) state.tasks[state.activeTaskId].status = "paused";
+        state.tasks.report_1 = { type: "weekly_report", status: "active" };
+        state.activeTaskId = "report_1";
+        log("切换新话题：refund_1 暂停，report_1 变 active。");
+        show();
+      };
+      document.getElementById("stateResume").onclick = () => {
+        if (state.tasks.refund_1) {
+          if (state.activeTaskId) state.tasks[state.activeTaskId].status = "paused";
+          state.activeTaskId = "refund_1";
+          state.tasks.refund_1.status = "waiting_for_user_input";
+          log("恢复旧任务：pending task refund_1 -> active task。");
+        }
+        show();
+      };
+      document.getElementById("stateSecond").onclick = () => {
+        const task = state.tasks[state.activeTaskId];
+        if (task && task.candidates) {
+          task.slots = { orderId: task.candidates[1] };
+          task.missingSlots = [];
+          task.status = "waiting_for_approval";
+          state.pendingAction = { tool: "refund_order", args: task.slots, riskLevel: "high" };
+          log("“第二个”匹配 active task 的 candidates，填 orderId=ord_2。");
+        } else log("没有可匹配的 active task。");
+        show();
+      };
+      document.getElementById("stateConfirm").onclick = () => {
+        if (state.pendingAction) {
+          log("确认 pending action，runtime 将执行 " + state.pendingAction.tool + "。");
+          state.pendingAction = null;
+          if (state.tasks[state.activeTaskId]) state.tasks[state.activeTaskId].status = "done";
+        } else log("没有 pending action，需要 clarification。");
+        show();
+      };
+      document.getElementById("stateCancel").onclick = () => {
+        if (state.activeTaskId) {
+          log("“算了”取消当前 active task：" + state.activeTaskId + "。");
+          delete state.tasks[state.activeTaskId];
+          state.activeTaskId = null;
+          state.pendingAction = null;
+        } else log("没有 active task，不默认取消所有 pending tasks。");
+        show();
+      };
+      show();
+    }
+
+    function initHitlDemo() {
+      let action = null;
+      const show = () => {
+        renderJson("hitlJson", action || {});
+        const target = document.getElementById("hitlText");
+        if (!action) {
+          target.innerHTML = '<p class="muted">还没有 pending action。</p>';
+        } else if (action.status === "waiting_for_approval") {
+          target.innerHTML = '<p>我准备执行：<b>' + esc(action.tool) + '</b></p><p>订单：<code>' + esc(action.args.orderId) + '</code></p><p>影响：会触发真实退款。</p><p>是否确认继续？</p>';
+        } else if (action.status === "executed") {
+          target.innerHTML = '<p><b>已执行。</b></p><p>结果：<code>' + esc(action.result) + '</code></p>';
+        } else if (action.status === "rejected") {
+          target.innerHTML = '<p><b>已拒绝。</b> 高风险动作没有执行。</p>';
+        }
+      };
+      document.getElementById("hitlPrepare").onclick = () => {
+        action = { tool: "refund_order", args: { orderId: "ord_2" }, riskLevel: "high", status: "waiting_for_approval" };
+        show();
+      };
+      document.getElementById("hitlApprove").onclick = () => {
+        if (!action) { document.getElementById("hitlText").textContent = "没有等待确认的动作。"; return; }
+        action = { status: "executed", result: "refund submitted" };
+        show();
+      };
+      document.getElementById("hitlReject").onclick = () => {
+        action = { status: "rejected" };
+        show();
+      };
+      show();
+    }
+
+    function initCaseDemo() {
+      let index = 0;
+      const states = [
+        ["User input", { message: "帮我退昨天那笔订单" }],
+        ["Intent Router", { intent: "refund_order", slots: { time: "yesterday" }, missingSlots: ["orderId"], riskLevel: "high" }],
+        ["Tool Use: get_orders", { query: { date: "yesterday" }, candidates: ["ord_1", "ord_2", "ord_3"] }],
+        ["Disambiguation", { question: "你昨天有 3 笔订单，要退哪一笔？", expectedInput: "select_from_candidates" }],
+        ["User: 第二个", { slots: { orderId: "ord_2" }, missingSlots: [] }],
+        ["Human-in-the-loop", { pendingAction: { tool: "refund_order", args: { orderId: "ord_2" } } }],
+        ["User: 确认", { approval: "approved" }],
+        ["Execute tool", { tool: "refund_order", result: "refund submitted" }],
+        ["Final", { answer: "已提交 ord_2 的退款申请。" }]
+      ];
+      const render = () => {
+        document.getElementById("caseLog").innerHTML = "";
+        states.slice(0, index).forEach(s => addLog("caseLog", "<b>" + esc(s[0]) + "</b>"));
+        renderJson("caseJson", index === 0 ? {} : states[index - 1][1]);
+      };
+      document.getElementById("caseNext").onclick = () => { if (index < states.length) index++; render(); };
+      document.getElementById("caseReset").onclick = () => { index = 0; render(); };
+      render();
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("dark", theme === "dark");
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☾" : "☀";
+      document.getElementById("themeBtn").title = "切换主题";
+    }
+
+    let theme = loadWithLegacy(THEME_KEY, LEGACY_THEME_KEY, "light");
+    applyTheme(theme);
+
+    document.getElementById("themeBtn").onclick = () => {
+      theme = theme === "dark" ? "light" : "dark";
+      save(THEME_KEY, theme);
+      applyTheme(theme);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      progress = {};
+      save(PROG_KEY, progress);
+      currentLevel = 0;
+      currentStep = 0;
+      renderSidebar();
+      renderStep();
+      toast("进度已重置");
+    };
+
+    document.addEventListener("keydown", event => {
+      if (event.target.tagName === "INPUT" || event.target.tagName === "SELECT") return;
+      if (event.key === "ArrowRight") {
+        const next = document.getElementById("nextStep") || document.getElementById("nextLevel");
+        if (next && !next.disabled) next.click();
+      }
+      if (event.key === "ArrowLeft") {
+        const prev = document.getElementById("prevStep") || document.getElementById("prevLevel");
+        if (prev && !prev.disabled) prev.click();
+      }
+    });
+
+    renderSidebar();
+    renderStep();
+  </script>
+</body>
+</html>
